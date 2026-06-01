@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COVA — Portfolio & Creative Ecosystem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  /* ── RESET & VARIABLES ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black:   #0B0B0B;
+    --void:    #070707;
+    --charcoal:#141414;
+    --surface: #1A1A1A;
+    --edge:    #242424;
+    --muted:   #666666;
+    --soft:    #9A9A9A;
+    --light:   #E8E8E8;
+    --white:   #F5F5F5;
+    --yellow:  #F3C623;
+    --yellow2: #FFD700;
+    --ylow-dim:#F3C62322;
+    --ylow-mid:#F3C62355;
+    --radius:  2px;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+
+  body {
+    background: var(--black);
+    color: var(--light);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor-dot {
+    width: 6px; height: 6px;
+    background: var(--yellow);
+    border-radius: 50%;
+    position: fixed; z-index: 9999;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s var(--ease-out), height 0.2s var(--ease-out), background 0.2s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    width: 32px; height: 32px;
+    border: 1.5px solid var(--yellow);
+    border-radius: 50%;
+    position: fixed; z-index: 9998;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: transform 0.12s var(--ease-out), width 0.3s var(--ease-out), height 0.3s var(--ease-out), opacity 0.3s, border-color 0.2s;
+    opacity: 0.6;
+  }
+  #cursor-trail-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 9997;
+  }
+  body:hover #cursor-dot { opacity: 1; }
+  .hover-target:hover ~ #cursor-ring,
+  body.hovering #cursor-ring {
+    width: 52px; height: 52px;
+    border-color: var(--yellow2);
+    opacity: 1;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 48px;
+    background: transparent;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(11,11,11,0.88);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 16px 48px;
+    border-bottom: 1px solid var(--edge);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.12em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--yellow); }
+  .nav-links { display: flex; gap: 40px; list-style: none; align-items: center; }
+  .nav-links a {
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--soft); text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--yellow);
+    transition: width 0.3s var(--ease-out);
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--black) !important;
+    background: var(--yellow);
+    padding: 10px 22px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s var(--ease-spring) !important;
+  }
+  .nav-cta::after { display: none !important; }
+  .nav-cta:hover { background: var(--yellow2); transform: translateY(-1px) !important; }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; padding: 0 48px;
+    overflow: hidden;
+  }
+  #hero-canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+  .hero-eyebrow {
+    display: flex; align-items: center; gap: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.25em;
+    color: var(--yellow); text-transform: uppercase;
+    margin-bottom: 28px;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.8s var(--ease-out) 0.3s forwards;
+  }
+  .hero-eyebrow::before {
+    content: ''; width: 40px; height: 1px; background: var(--yellow);
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 12vw, 160px);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    color: var(--white);
+    opacity: 0; transform: translateY(40px);
+    animation: fadeUp 1s var(--ease-out) 0.5s forwards;
+  }
+  .hero-title .accent { color: var(--yellow); position: relative; display: inline-block; }
+  .hero-title .accent::after {
+    content: attr(data-text);
+    position: absolute; left: 2px; top: 2px;
+    color: var(--yellow2);
+    opacity: 0.25;
+    z-index: -1;
+  }
+
+  .hero-sub {
+    margin-top: 32px; max-width: 520px;
+    font-size: 16px; font-weight: 300; line-height: 1.75;
+    color: var(--soft);
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.8s var(--ease-out) 0.8s forwards;
+  }
+  .hero-sub strong { color: var(--light); font-weight: 500; }
+
+  .hero-actions {
+    display: flex; gap: 20px; align-items: center;
+    margin-top: 52px;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.8s var(--ease-out) 1s forwards;
+  }
+  .btn-primary {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.2em;
+    text-transform: uppercase; text-decoration: none;
+    color: var(--black); background: var(--yellow);
+    padding: 16px 36px; display: inline-block;
+    transition: background 0.2s, transform 0.2s var(--ease-spring), box-shadow 0.2s;
+  }
+  .btn-primary:hover {
+    background: var(--yellow2);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(243,198,35,0.3);
+  }
+  .btn-ghost {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.2em;
+    text-transform: uppercase; text-decoration: none;
+    color: var(--soft); display: inline-flex; align-items: center; gap: 10px;
+    transition: color 0.2s;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--edge);
+  }
+  .btn-ghost:hover { color: var(--white); }
+  .btn-ghost .arrow { transition: transform 0.3s var(--ease-spring); }
+  .btn-ghost:hover .arrow { transform: translateX(6px); }
+
+  .hero-stats {
+    position: absolute; bottom: 48px; right: 48px; z-index: 2;
+    display: flex; gap: 48px; align-items: flex-end;
+    opacity: 0; animation: fadeUp 0.8s var(--ease-out) 1.3s forwards;
+  }
+  .stat-item { text-align: right; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px; line-height: 1;
+    color: var(--white);
+    display: block;
+  }
+  .stat-num span { color: var(--yellow); }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    color: var(--muted); text-transform: uppercase;
+    margin-top: 4px; display: block;
+  }
+
+  .scroll-indicator {
+    position: absolute; bottom: 48px; left: 48px; z-index: 2;
+    display: flex; align-items: center; gap: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    color: var(--muted); text-transform: uppercase;
+    opacity: 0; animation: fadeUp 0.8s var(--ease-out) 1.5s forwards;
+    transform-origin: left center;
+  }
+  .scroll-line {
+    width: 1px; height: 48px;
+    background: linear-gradient(to bottom, var(--yellow), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* ── MARQUEE DIVIDER ── */
+  .marquee-track {
+    background: var(--yellow);
+    overflow: hidden; white-space: nowrap;
+    padding: 12px 0;
+  }
+  .marquee-inner {
+    display: inline-flex; gap: 0;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-inner span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px; letter-spacing: 0.3em;
+    color: var(--black); padding: 0 32px;
+    text-transform: uppercase;
+  }
+  .marquee-inner .dot { color: rgba(0,0,0,0.3); }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 120px 48px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.3em;
+    color: var(--yellow); text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before {
+    content: ''; width: 24px; height: 1px; background: var(--yellow);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 6vw, 80px);
+    line-height: 1; letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+  .section-title .dim { color: var(--muted); }
+  .section-body {
+    font-size: 15px; font-weight: 300; line-height: 1.8;
+    color: var(--soft); max-width: 520px;
+  }
+
+  /* ── ABOUT / INTRO ── */
+  #about { background: var(--void); position: relative; }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    margin-top: 64px;
+  }
+  .about-visual {
+    position: relative;
+    aspect-ratio: 4/5;
+  }
+  .about-frame {
+    width: 100%; height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--edge);
+    position: relative; overflow: hidden;
+  }
+  .about-frame::before {
+    content: 'COVA';
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 200px; line-height: 1;
+    color: var(--edge);
+    position: absolute; bottom: -20px; right: -20px;
+    letter-spacing: -0.05em;
+    user-select: none;
+  }
+  .about-avatar-placeholder {
+    position: absolute; inset: 32px;
+    background: linear-gradient(135deg, var(--charcoal) 0%, var(--surface) 100%);
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--edge);
+  }
+  .about-avatar-placeholder svg { width: 64px; opacity: 0.3; }
+  .about-badge {
+    position: absolute; bottom: -20px; left: -20px;
+    background: var(--yellow); color: var(--black);
+    padding: 16px 24px; font-size: 11px;
+    font-weight: 700; letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .about-corner {
+    position: absolute; top: -1px; right: -1px;
+    width: 32px; height: 32px;
+    border-top: 2px solid var(--yellow);
+    border-right: 2px solid var(--yellow);
+  }
+  .about-text { }
+  .about-text h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 1; letter-spacing: 0.02em;
+    color: var(--white); margin-bottom: 24px;
+  }
+  .about-text h2 em { color: var(--yellow); font-style: normal; }
+  .about-text p {
+    font-size: 15px; font-weight: 300; line-height: 1.8;
+    color: var(--soft); margin-bottom: 16px;
+  }
+  .skills-list {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 32px;
+  }
+  .skill-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em;
+    color: var(--yellow); text-transform: uppercase;
+    padding: 6px 14px;
+    border: 1px solid var(--ylow-mid);
+    background: var(--ylow-dim);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .skill-tag:hover {
+    background: var(--ylow-mid);
+    border-color: var(--yellow);
+  }
+
+  /* ── DISCIPLINES ── */
+  #disciplines { background: var(--black); }
+  .disciplines-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 64px;
+  }
+  .disciplines-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    background: var(--edge);
+  }
+  .discipline-card {
+    background: var(--black);
+    padding: 48px 40px;
+    position: relative; overflow: hidden;
+    transition: background 0.4s var(--ease-out);
+    group: true;
+  }
+  .discipline-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--ylow-dim);
+    opacity: 0; transition: opacity 0.4s var(--ease-out);
+  }
+  .discipline-card:hover::before { opacity: 1; }
+  .discipline-card:hover { background: var(--charcoal); }
+  .disc-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 32px; display: block;
+  }
+  .disc-icon {
+    font-size: 32px; margin-bottom: 24px; display: block;
+    transition: transform 0.4s var(--ease-spring);
+  }
+  .discipline-card:hover .disc-icon { transform: scale(1.1) rotate(-5deg); }
+  .disc-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; letter-spacing: 0.05em;
+    color: var(--white); display: block;
+    margin-bottom: 16px;
+    transition: color 0.3s;
+  }
+  .discipline-card:hover .disc-title { color: var(--yellow); }
+  .disc-desc {
+    font-size: 14px; font-weight: 300; line-height: 1.7;
+    color: var(--muted);
+    transition: color 0.3s;
+  }
+  .discipline-card:hover .disc-desc { color: var(--soft); }
+  .disc-tags {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 24px;
+  }
+  .disc-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.15em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 4px 10px; border: 1px solid var(--edge);
+  }
+  .discipline-card:hover .disc-tag {
+    border-color: rgba(243,198,35,0.3);
+    color: rgba(243,198,35,0.7);
+  }
+  .disc-arrow {
+    position: absolute; bottom: 40px; right: 40px;
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--edge);
+    font-size: 16px; color: var(--muted);
+    transition: all 0.3s var(--ease-spring);
+  }
+  .discipline-card:hover .disc-arrow {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--black);
+    transform: rotate(45deg) scale(1.1);
+  }
+  /* Featured card */
+  .discipline-card.featured {
+    grid-column: span 2;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+    background: var(--charcoal);
+    border-left: 2px solid var(--yellow);
+  }
+  .disc-featured-vis {
+    position: relative; height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .disc-wave-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 120px; line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--edge);
+    user-select: none;
+    letter-spacing: -0.05em;
+    transition: -webkit-text-stroke-color 0.4s;
+  }
+  .discipline-card.featured:hover .disc-wave-text {
+    -webkit-text-stroke-color: rgba(243,198,35,0.2);
+  }
+
+  /* ── WORK / PROJECTS ── */
+  #work { background: var(--void); }
+  .work-header { margin-bottom: 64px; }
+  .projects-list { display: flex; flex-direction: column; gap: 2px; }
+  .project-row {
+    display: grid;
+    grid-template-columns: 80px 1fr auto auto;
+    gap: 40px; align-items: center;
+    padding: 32px 40px;
+    background: var(--black);
+    border-left: 2px solid transparent;
+    transition: all 0.3s var(--ease-out);
+    text-decoration: none; color: inherit;
+    position: relative; overflow: hidden;
+  }
+  .project-row::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--ylow-dim);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .project-row:hover {
+    background: var(--charcoal);
+    border-left-color: var(--yellow);
+    transform: translateX(4px);
+  }
+  .project-row:hover::after { opacity: 1; }
+  .proj-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .proj-info { min-width: 0; }
+  .proj-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 0.05em;
+    color: var(--white); display: block; margin-bottom: 6px;
+    transition: color 0.3s;
+  }
+  .project-row:hover .proj-title { color: var(--yellow); }
+  .proj-desc {
+    font-size: 13px; color: var(--muted); font-weight: 300;
+  }
+  .proj-tags { display: flex; gap: 8px; }
+  .proj-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.15em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 5px 12px; border: 1px solid var(--edge);
+  }
+  .proj-arrow {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--edge); font-size: 16px; color: var(--muted);
+    transition: all 0.3s var(--ease-spring);
+    flex-shrink: 0;
+  }
+  .project-row:hover .proj-arrow {
+    background: var(--yellow); border-color: var(--yellow);
+    color: var(--black); transform: rotate(45deg);
+  }
+
+  /* ── BLOG ── */
+  #blog { background: var(--black); }
+  .blog-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 64px;
+  }
+  .blog-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 2px; background: var(--edge);
+  }
+  .blog-card {
+    background: var(--black);
+    padding: 40px 36px;
+    display: flex; flex-direction: column;
+    gap: 0; position: relative; overflow: hidden;
+    transition: background 0.3s; text-decoration: none; color: inherit;
+  }
+  .blog-card::before {
+    content: ''; position: absolute;
+    bottom: 0; left: 0; right: 0; height: 2px;
+    background: var(--yellow);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .blog-card:hover::before { transform: scaleX(1); }
+  .blog-card:hover { background: var(--charcoal); }
+  .blog-card.featured { grid-row: span 2; }
+  .blog-cat {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.25em;
+    color: var(--yellow); text-transform: uppercase;
+    margin-bottom: 20px; display: block;
+  }
+  .blog-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 0.04em; line-height: 1.1;
+    color: var(--white); margin-bottom: 16px;
+    transition: color 0.3s;
+  }
+  .blog-card.featured .blog-title { font-size: 42px; margin-bottom: 20px; }
+  .blog-card:hover .blog-title { color: var(--yellow); }
+  .blog-excerpt {
+    font-size: 13px; font-weight: 300; line-height: 1.7;
+    color: var(--muted); flex: 1;
+    display: -webkit-box; -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .blog-meta {
+    margin-top: 28px; padding-top: 20px;
+    border-top: 1px solid var(--edge);
+    display: flex; justify-content: space-between;
+    align-items: center;
+  }
+  .blog-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--muted); letter-spacing: 0.1em;
+  }
+  .blog-read {
+    font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--yellow);
+    display: flex; align-items: center; gap: 6px;
+    font-weight: 600;
+  }
+  .blog-img-placeholder {
+    aspect-ratio: 16/9;
+    background: var(--surface);
+    margin-bottom: 24px;
+    border: 1px solid var(--edge);
+    overflow: hidden; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .blog-img-placeholder .img-tag {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px; color: var(--edge);
+    letter-spacing: -0.05em;
+  }
+
+  /* ── PROCESS ── */
+  #process { background: var(--void); }
+  .process-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--edge); margin-top: 64px;
+    counter-reset: step;
+  }
+  .process-step {
+    background: var(--void); padding: 40px 32px;
+    position: relative; overflow: hidden;
+    counter-increment: step;
+    transition: background 0.3s;
+  }
+  .process-step:hover { background: var(--charcoal); }
+  .process-step::before {
+    content: counter(step, decimal-leading-zero);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px; line-height: 1;
+    color: var(--edge);
+    position: absolute; top: -10px; right: 16px;
+    transition: color 0.3s;
+  }
+  .process-step:hover::before { color: rgba(243,198,35,0.08); }
+  .step-icon { font-size: 28px; margin-bottom: 20px; display: block; }
+  .step-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px; letter-spacing: 0.05em;
+    color: var(--white); margin-bottom: 12px; display: block;
+  }
+  .step-desc { font-size: 13px; font-weight: 300; line-height: 1.7; color: var(--muted); }
+
+  /* ── CONTACT ── */
+  #contact {
+    background: var(--black); position: relative; overflow: hidden;
+    text-align: center; padding: 160px 48px;
+  }
+  #contact::before {
+    content: 'CONNECT';
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(120px, 20vw, 280px);
+    color: transparent;
+    -webkit-text-stroke: 1px var(--edge);
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap; user-select: none;
+    pointer-events: none; line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .contact-content { position: relative; z-index: 1; }
+  .contact-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.3em;
+    color: var(--yellow); text-transform: uppercase;
+    margin-bottom: 20px; display: block;
+  }
+  .contact-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 100px);
+    line-height: 1; letter-spacing: 0.02em;
+    color: var(--white); margin-bottom: 24px;
+  }
+  .contact-sub {
+    font-size: 15px; font-weight: 300; color: var(--soft);
+    max-width: 440px; margin: 0 auto 52px; line-height: 1.8;
+  }
+  .contact-email {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(24px, 3vw, 40px);
+    color: var(--yellow); text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.2s, text-shadow 0.2s;
+    display: inline-block;
+  }
+  .contact-email:hover {
+    color: var(--yellow2);
+    text-shadow: 0 0 40px rgba(243,198,35,0.4);
+  }
+  .social-links {
+    display: flex; gap: 24px; justify-content: center;
+    margin-top: 52px;
+  }
+  .social-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    padding: 12px 20px; border: 1px solid var(--edge);
+    transition: all 0.3s var(--ease-out);
+  }
+  .social-link:hover {
+    color: var(--yellow); border-color: var(--yellow);
+    background: var(--ylow-dim);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--void); padding: 32px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--edge);
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 0.1em; color: var(--white);
+    text-decoration: none;
+  }
+  .footer-logo span { color: var(--yellow); }
+  .footer-copy {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--muted); letter-spacing: 0.1em;
+  }
+  .footer-links { display: flex; gap: 28px; }
+  .footer-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--yellow); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* Noise texture overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 10000;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  /* Yellow glow accent for sections */
+  .glow-accent {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(243,198,35,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    section { padding: 80px 24px; }
+    #hero { padding: 0 24px; }
+    .hero-stats { display: none; }
+    .scroll-indicator { display: none; }
+    .about-grid { grid-template-columns: 1fr; gap: 48px; }
+    .about-visual { aspect-ratio: 3/2; }
+    .disciplines-grid { grid-template-columns: 1fr; }
+    .discipline-card.featured { grid-column: auto; display: block; }
+    .blog-grid { grid-template-columns: 1fr; }
+    .blog-card.featured { grid-row: auto; }
+    .process-grid { grid-template-columns: 1fr 1fr; }
+    .projects-list .project-row { grid-template-columns: 60px 1fr; gap: 20px; }
+    .proj-tags, .proj-arrow { display: none; }
+    footer { flex-direction: column; gap: 20px; text-align: center; }
+    .disciplines-header { flex-direction: column; gap: 16px; align-items: flex-start; }
+    .blog-header { flex-direction: column; gap: 16px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<canvas id="cursor-trail-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">COV<span>A</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#disciplines">Work</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact" class="nav-cta">Let's Talk</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Creative Portfolio & Digital Ecosystem</div>
+    <h1 class="hero-title">
+      BUILT<br>
+      TO BE<br>
+      <span class="accent" data-text="DIFFERENT">DIFFERENT</span>
+    </h1>
+    <p class="hero-sub">
+      <strong>COVA</strong> is the creative universe of a multidisciplinary creator — blending
+      code, voice, narrative, and strategy into work that doesn't fit a single box.
+    </p>
+    <div class="hero-actions">
+      <a href="#disciplines" class="btn-primary">Explore Work</a>
+      <a href="#blog" class="btn-ghost">
+        Read the Blog <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num">04<span>+</span></span>
+      <span class="stat-label">Disciplines</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">60<span>+</span></span>
+      <span class="stat-label">Projects</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">3<span>K</span></span>
+      <span class="stat-label">Hours Deep</span>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    Scroll to Explore
+  </div>
+</section>
+
+<!-- MARQUEE DIVIDER -->
+<div class="marquee-track">
+  <div class="marquee-inner">
+    <span>Web Dev</span><span class="dot">✦</span>
+    <span>Voice Acting</span><span class="dot">✦</span>
+    <span>Creative Writing</span><span class="dot">✦</span>
+    <span>Digital Marketing</span><span class="dot">✦</span>
+    <span>Brand Strategy</span><span class="dot">✦</span>
+    <span>UX Design</span><span class="dot">✦</span>
+    <span>Audio Production</span><span class="dot">✦</span>
+    <span>Content Systems</span><span class="dot">✦</span>
+    <!-- duplicate for seamless loop -->
+    <span>Web Dev</span><span class="dot">✦</span>
+    <span>Voice Acting</span><span class="dot">✦</span>
+    <span>Creative Writing</span><span class="dot">✦</span>
+    <span>Digital Marketing</span><span class="dot">✦</span>
+    <span>Brand Strategy</span><span class="dot">✦</span>
+    <span>UX Design</span><span class="dot">✦</span>
+    <span>Audio Production</span><span class="dot">✦</span>
+    <span>Content Systems</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-frame">
+        <div class="about-avatar-placeholder">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="24" r="12" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 56c0-13.255 10.745-24 24-24s24 10.745 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="about-corner"></div>
+      <div class="about-badge">Available for Projects</div>
+    </div>
+    <div class="about-text">
+      <div class="section-label reveal">Origin Story</div>
+      <h2 class="reveal reveal-delay-1">
+        Where Many<br>Worlds <em>Collide</em>
+      </h2>
+      <p class="reveal reveal-delay-2">
+        COVA isn't just a portfolio. It's the convergence point of multiple creative disciplines 
+        fused into a coherent practice. Each skill feeds the others — the writer makes better UX copy, 
+        the voice actor makes richer audio brands, the developer ships what others only sketch.
+      </p>
+      <p class="reveal reveal-delay-2">
+        I believe the future belongs to those who refuse to specialize into corners.
+      </p>
+      <div class="skills-list reveal reveal-delay-3">
+        <span class="skill-tag">React / Next.js</span>
+        <span class="skill-tag">Voice & Audio</span>
+        <span class="skill-tag">Narrative Design</span>
+        <span class="skill-tag">SEO & Growth</span>
+        <span class="skill-tag">Brand Identity</span>
+        <span class="skill-tag">Motion Design</span>
+        <span class="skill-tag">Copywriting</span>
+        <span class="skill-tag">Strategy</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DISCIPLINES -->
+<section id="disciplines">
+  <div class="disciplines-header">
+    <div>
+      <div class="section-label reveal">What I Do</div>
+      <h2 class="section-title reveal reveal-delay-1">Four Pillars.<br><span class="dim">One Vision.</span></h2>
+    </div>
+    <a href="#work" class="btn-ghost reveal" style="white-space:nowrap">
+      View All Projects <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <div class="disciplines-grid reveal">
+    <!-- Card 1 -->
+    <div class="discipline-card">
+      <span class="disc-num">01</span>
+      <span class="disc-icon">⬡</span>
+      <span class="disc-title">Code & Web Dev</span>
+      <p class="disc-desc">From pixel-perfect interfaces to scalable back-end architectures. Building things that perform at the edge.</p>
+      <div class="disc-tags">
+        <span class="disc-tag">React</span>
+        <span class="disc-tag">Node</span>
+        <span class="disc-tag">TypeScript</span>
+        <span class="disc-tag">UI/UX</span>
+      </div>
+      <div class="disc-arrow">↗</div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="discipline-card">
+      <span class="disc-num">02</span>
+      <span class="disc-icon">◎</span>
+      <span class="disc-title">Voice & Audio</span>
+      <p class="disc-desc">Character work, commercial reads, and narrative performance. Your brand deserves a voice that resonates.</p>
+      <div class="disc-tags">
+        <span class="disc-tag">Voiceover</span>
+        <span class="disc-tag">Character</span>
+        <span class="disc-tag">Audio Post</span>
+      </div>
+      <div class="disc-arrow">↗</div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="discipline-card">
+      <span class="disc-num">03</span>
+      <span class="disc-icon">✦</span>
+      <span class="disc-title">Creative Writing</span>
+      <p class="disc-desc">Long-form editorial, fiction, scripts, and content strategies that earn attention rather than beg for it.</p>
+      <div class="disc-tags">
+        <span class="disc-tag">Editorial</span>
+        <span class="disc-tag">Scripts</span>
+        <span class="disc-tag">Fiction</span>
+      </div>
+      <div class="disc-arrow">↗</div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="discipline-card">
+      <span class="disc-num">04</span>
+      <span class="disc-icon">▲</span>
+      <span class="disc-title">Marketing & Growth</span>
+      <p class="disc-desc">Campaigns with creative clarity. Data-aware, human-first strategies that convert without compromising voice.</p>
+      <div class="disc-tags">
+        <span class="disc-tag">SEO</span>
+        <span class="disc-tag">Funnels</span>
+        <span class="disc-tag">Brand</span>
+      </div>
+      <div class="disc-arrow">↗</div>
+    </div>
+
+    <!-- Featured Card -->
+    <div class="discipline-card featured">
+      <div>
+        <span class="disc-num">Featured Focus</span>
+        <span class="disc-title" style="font-size:48px">The Integrated<br>Creator Model</span>
+        <p class="disc-desc" style="font-size:15px; max-width: 440px">
+          Most creatives specialize. COVA synthesizes. The unique value isn't depth in one channel — 
+          it's the compound effect of cross-disciplinary fluency. A marketer who codes. A writer who performs. 
+          A developer who narrates.
+        </p>
+        <div style="margin-top:32px"><a href="#contact" class="btn-primary">Work With COVA</a></div>
+      </div>
+      <div class="disc-featured-vis">
+        <span class="disc-wave-text">COVA</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK / PROJECTS -->
+<section id="work">
+  <div class="work-header">
+    <div class="section-label reveal">Selected Work</div>
+    <h2 class="section-title reveal reveal-delay-1">Projects That<br><span class="dim">Moved Things.</span></h2>
+  </div>
+
+  <div class="projects-list">
+    <a href="#" class="project-row reveal">
+      <span class="proj-num">001</span>
+      <div class="proj-info">
+        <span class="proj-title">Vortex SaaS Platform</span>
+        <span class="proj-desc">Full-stack web application with real-time collaboration and AI-powered workflows</span>
+      </div>
+      <div class="proj-tags">
+        <span class="proj-tag">React</span>
+        <span class="proj-tag">SaaS</span>
+        <span class="proj-tag">AI</span>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </a>
+    <a href="#" class="project-row reveal reveal-delay-1">
+      <span class="proj-num">002</span>
+      <div class="proj-info">
+        <span class="proj-title">AudioSphere Podcast Series</span>
+        <span class="proj-desc">12-episode narrative audio series with original scripting, voice performance, and sound design</span>
+      </div>
+      <div class="proj-tags">
+        <span class="proj-tag">Voice</span>
+        <span class="proj-tag">Script</span>
+        <span class="proj-tag">Audio</span>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </a>
+    <a href="#" class="project-row reveal reveal-delay-2">
+      <span class="proj-num">003</span>
+      <div class="proj-info">
+        <span class="proj-title">Meridian Brand Overhaul</span>
+        <span class="proj-desc">End-to-end brand identity redesign with content strategy and digital marketing campaigns</span>
+      </div>
+      <div class="proj-tags">
+        <span class="proj-tag">Brand</span>
+        <span class="proj-tag">Marketing</span>
+        <span class="proj-tag">Strategy</span>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </a>
+    <a href="#" class="project-row reveal reveal-delay-3">
+      <span class="proj-num">004</span>
+      <div class="proj-info">
+        <span class="proj-title">Liminal — Short Fiction Collection</span>
+        <span class="proj-desc">Published anthology of 8 speculative fiction pieces exploring AI, identity, and transformation</span>
+      </div>
+      <div class="proj-tags">
+        <span class="proj-tag">Writing</span>
+        <span class="proj-tag">Editorial</span>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </a>
+    <a href="#" class="project-row reveal reveal-delay-4">
+      <span class="proj-num">005</span>
+      <div class="proj-info">
+        <span class="proj-title">NexGen E-Commerce Engine</span>
+        <span class="proj-desc">Headless commerce architecture with integrated content and personalization layers</span>
+      </div>
+      <div class="proj-tags">
+        <span class="proj-tag">Dev</span>
+        <span class="proj-tag">E-Comm</span>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </a>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section id="blog">
+  <div class="blog-header">
+    <div>
+      <div class="section-label reveal">Insights & Writing</div>
+      <h2 class="section-title reveal reveal-delay-1">The Blog.<br><span class="dim">Unfiltered.</span></h2>
+    </div>
+    <a href="#" class="btn-ghost reveal" style="white-space:nowrap">
+      All Articles <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <div class="blog-grid reveal">
+    <!-- Featured post -->
+    <a href="#" class="blog-card featured">
+      <div class="blog-img-placeholder">
+        <span class="img-tag">◈</span>
+      </div>
+      <span class="blog-cat">Deep Dive</span>
+      <h3 class="blog-title">Why the Best Creatives Are Also Engineers of Experience</h3>
+      <p class="blog-excerpt">The line between craft and technology has never been thinner. The new creative isn't choosing between being an artist or an operator — they're the one who understands that experience design is the art form of our era...</p>
+      <div class="blog-meta">
+        <span class="blog-date">May 2026</span>
+        <span class="blog-read">Read More →</span>
+      </div>
+    </a>
+
+    <!-- Post 2 -->
+    <a href="#" class="blog-card">
+      <span class="blog-cat">Voice & Performance</span>
+      <h3 class="blog-title">Vocal Texture and the Science of Trust in Audio Branding</h3>
+      <p class="blog-excerpt">Every brand has a voice. Most brands don't know what it sounds like.</p>
+      <div class="blog-meta">
+        <span class="blog-date">Apr 2026</span>
+        <span class="blog-read">Read →</span>
+      </div>
+    </a>
+
+    <!-- Post 3 -->
+    <a href="#" class="blog-card">
+      <span class="blog-cat">Tech & Dev</span>
+      <h3 class="blog-title">Building Interfaces That Feel Alive Without Feeling Chaotic</h3>
+      <p class="blog-excerpt">Physics-based animation is not decoration. It's communication. Here's how to use it with restraint.</p>
+      <div class="blog-meta">
+        <span class="blog-date">Mar 2026</span>
+        <span class="blog-read">Read →</span>
+      </div>
+    </a>
+
+    <!-- Post 4 -->
+    <a href="#" class="blog-card">
+      <span class="blog-cat">Marketing</span>
+      <h3 class="blog-title">The Death of the Funnel and What Replaces It</h3>
+      <p class="blog-excerpt">Linear funnels assume a predictable customer. Customers haven't been predictable in a decade.</p>
+      <div class="blog-meta">
+        <span class="blog-date">Feb 2026</span>
+        <span class="blog-read">Read →</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-label reveal">How I Work</div>
+  <h2 class="section-title reveal reveal-delay-1">The Process.<br><span class="dim">Clear & Decisive.</span></h2>
+
+  <div class="process-grid reveal">
+    <div class="process-step">
+      <span class="step-icon">◎</span>
+      <span class="step-title">Discover</span>
+      <p class="step-desc">Deep-dive into your world. Goals, audience, competition, constraints. Nothing ships without clarity.</p>
+    </div>
+    <div class="process-step">
+      <span class="step-icon">✦</span>
+      <span class="step-title">Architect</span>
+      <p class="step-desc">Strategy before execution. Map the structure, narrative, or system before a single pixel or line of code.</p>
+    </div>
+    <div class="process-step">
+      <span class="step-icon">⬡</span>
+      <span class="step-title">Build</span>
+      <p class="step-desc">Craft with intention. Whether it's code, copy, or audio — every element earns its place.</p>
+    </div>
+    <div class="process-step">
+      <span class="step-icon">▲</span>
+      <span class="step-title">Launch & Evolve</span>
+      <p class="step-desc">Delivery is the beginning. Measure, learn, iterate. Great work compounds over time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-content reveal">
+    <span class="contact-label">Open for Collaboration</span>
+    <h2 class="contact-title">Let's Build<br>Something Real.</h2>
+    <p class="contact-sub">
+      Whether you have a brief, a vague idea, or just a problem you can't stop thinking about — 
+      reach out. The best projects start with an honest conversation.
+    </p>
+    <a href="mailto:hello@cova.studio" class="contact-email">hello@cova.studio</a>
+    <div class="social-links">
+      <a href="#" class="social-link">Twitter / X</a>
+      <a href="#" class="social-link">LinkedIn</a>
+      <a href="#" class="social-link">GitHub</a>
+      <a href="#" class="social-link">Behance</a>
+      <a href="#" class="social-link">SoundCloud</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">COV<span>A</span></a>
+  <span class="footer-copy">© 2026 COVA Studio. All rights reserved.</span>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">RSS</a>
+  </div>
+</footer>
+
+<script>
+// ── CURSOR SYSTEM ──
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+const canvas = document.getElementById('cursor-trail-canvas');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+let mouseX = -100, mouseY = -100;
+let ringX = -100, ringY = -100;
+const trail = [];
+const TRAIL_LENGTH = 18;
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  dot.style.left = mouseX + 'px';
+  dot.style.top = mouseY + 'px';
+  trail.push({ x: mouseX, y: mouseY, age: 0 });
+  if (trail.length > TRAIL_LENGTH) trail.shift();
+});
+
+// Hover effects
+document.querySelectorAll('a, button, .discipline-card, .blog-card, .project-row').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+});
+
+function animateCursor() {
+  // Smooth ring follow
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
+
+  // Draw trail
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  trail.forEach((pt, i) => {
+    const alpha = (i / trail.length) * 0.35;
+    const size = (i / trail.length) * 4;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(243, 198, 35, ${alpha})`;
+    ctx.fill();
+    pt.age++;
+  });
+  // Remove old trail points
+  for (let i = trail.length - 1; i >= 0; i--) {
+    if (trail[i].age > 30) trail.splice(i, 1);
+  }
+
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// ── HERO CANVAS — GRID + NODES ──
+const heroCanvas = document.getElementById('hero-canvas');
+const hctx = heroCanvas.getContext('2d');
+
+function resizeHero() {
+  heroCanvas.width = heroCanvas.offsetWidth;
+  heroCanvas.height = heroCanvas.offsetHeight;
+}
+resizeHero();
+window.addEventListener('resize', resizeHero);
+
+const NODES = [];
+const NODE_COUNT = 55;
+let mx = 0, my = 0;
+
+for (let i = 0; i < NODE_COUNT; i++) {
+  NODES.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    r: Math.random() * 1.5 + 0.5,
+  });
+}
+
+document.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; });
+
+function drawHero() {
+  const W = heroCanvas.width, H = heroCanvas.height;
+  hctx.clearRect(0, 0, W, H);
+
+  // Subtle grid
+  hctx.strokeStyle = 'rgba(255,255,255,0.025)';
+  hctx.lineWidth = 1;
+  const gsize = 80;
+  for (let x = 0; x < W; x += gsize) {
+    hctx.beginPath(); hctx.moveTo(x, 0); hctx.lineTo(x, H); hctx.stroke();
+  }
+  for (let y = 0; y < H; y += gsize) {
+    hctx.beginPath(); hctx.moveTo(0, y); hctx.lineTo(W, y); hctx.stroke();
+  }
+
+  // Move & draw nodes
+  NODES.forEach(n => {
+    n.x += n.vx; n.y += n.vy;
+    if (n.x < 0 || n.x > W) n.vx *= -1;
+    if (n.y < 0 || n.y > H) n.vy *= -1;
+
+    // Mouse repel
+    const dx = n.x - mx, dy = n.y - my;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 120) {
+      const force = (120 - dist) / 120 * 0.8;
+      n.vx += (dx / dist) * force;
+      n.vy += (dy / dist) * force;
+      // Cap velocity
+      const speed = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
+      if (speed > 2) { n.vx = (n.vx / speed) * 2; n.vy = (n.vy / speed) * 2; }
+    }
+
+    hctx.beginPath();
+    hctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    hctx.fillStyle = 'rgba(243,198,35,0.5)';
+    hctx.fill();
+  });
+
+  // Connections
+  for (let i = 0; i < NODES.length; i++) {
+    for (let j = i + 1; j < NODES.length; j++) {
+      const dx = NODES[i].x - NODES[j].x;
+      const dy = NODES[i].y - NODES[j].y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 150) {
+        const alpha = (1 - d / 150) * 0.12;
+        hctx.beginPath();
+        hctx.moveTo(NODES[i].x, NODES[i].y);
+        hctx.lineTo(NODES[j].x, NODES[j].y);
+        hctx.strokeStyle = `rgba(243,198,35,${alpha})`;
+        hctx.lineWidth = 0.5;
+        hctx.stroke();
+      }
+    }
+  }
+
+  // Mouse proximity glow
+  hctx.save();
+  const grad = hctx.createRadialGradient(mx, my, 0, mx, my, 200);
+  grad.addColorStop(0, 'rgba(243,198,35,0.04)');
+  grad.addColorStop(1, 'transparent');
+  hctx.fillStyle = grad;
+  hctx.fillRect(0, 0, W, H);
+  hctx.restore();
+
+  requestAnimationFrame(drawHero);
+}
+drawHero();
+
+// ── NAV SCROLL ──
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
